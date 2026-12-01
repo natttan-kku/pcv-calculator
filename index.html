@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCV Catch-up Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: clinical, calm, quick to use at the vaccine counter
+   IDEA: an appointment card — today's dose stamped, next visit circled
+   PICTURE: the live result card with a dose timeline, large beside the inputs
+   COLOUR and TYPE: orange (dominant), green (support), pink accent; Anuphan
+   LAYOUT: two columns (inputs | result) collapsing to one under 860px; stats on its own tab */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F1,#16120E);--card:light-dark(#FFFFFF,#221B15);--ink:light-dark(#2A1E14,#F6ECE2);--mute:light-dark(#6E5B4B,#BFAE9E);
+--line:light-dark(#F0DCC8,#3A2E24);--or:#E2661A;--or2:light-dark(#FDE6D3,#4A2A14);--orInk:light-dark(#A9440A,#FFB27A);
+--gr:light-dark(#1E7A52,#4CC58D);--gr2:light-dark(#DDF3E7,#163A2A);--grInk:light-dark(#145C3D,#8BE3B6);
+--pk:light-dark(#D93D72,#FF7FA8);--pk2:light-dark(#FCE3EC,#4A1C2C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--or);color:#fff;padding:22px max(5vw,16px)}
+.hd{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:700;text-wrap:balance}
+.sub{margin:6px 0 0;color:#FFE9D9;font-size:15px}
+nav{display:flex;gap:6px}
+nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--orInk)}
+main{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+h2{margin:0 0 4px;font-size:20px;line-height:1.2}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gr);color:#fff;display:grid;place-items:center;font-weight:700}
+:root .num{color:light-dark(#fff,#0E2219)}
+.hint{color:var(--mute);font-size:14px;margin:0}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chip{font:inherit;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:6px 4px;line-height:1.15}
+.chip b{display:block;font-size:19px}.chip small{font-size:13px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}.chip[aria-pressed=true] small{color:#FFE9D9}
+.chip:focus-visible,.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible,.cond:focus-within{outline:3px solid var(--pk);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true][data-r=healthy]{background:var(--gr);border-color:var(--gr);color:light-dark(#fff,#0E2219)}
+.seg button[aria-pressed=true][data-r=high]{background:var(--pk);border-color:var(--pk);color:light-dark(#fff,#2A0B16)}
+.conds{display:none;margin-top:12px;gap:8px;flex-wrap:wrap}.conds.on{display:flex}
+.cond{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px;background:var(--card)}
+.cond:has(input:checked){background:var(--pk2);border-color:var(--pk)}
+.cond input{width:18px;height:18px;accent-color:var(--pk)}
+.other{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.res{border:0;background:var(--card);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(120,60,10,.45);border-top:8px solid #2E9A68}
+.res.high{border-top-color:#E0507F}.res.na{border-top-color:#E2661A}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--gr2);color:var(--grInk)}
+.res.high .tag{background:var(--pk2);color:var(--pk)}.res.na .tag{background:var(--or2);color:var(--orInk)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+@media(max-width:480px){.big{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:14px;padding:14px 16px}
+.box.today{background:var(--or2)}.box.next{background:var(--gr2)}
+.box .k{font-size:14px;font-weight:600;color:var(--mute)}
+.box .v{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.15;margin:2px 0}
+.box.today .v{color:var(--orInk)}.box.next .v{color:var(--grInk)}
+.box .d{font-size:14px}
+ol.tl{list-style:none;margin:6px 0 0;padding:0}
+ol.tl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding-bottom:14px;position:relative}
+ol.tl li::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+ol.tl li:last-child::before{display:none}
+.dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--gr);background:var(--card);margin-top:2px}
+li.now .dot{background:var(--or);border-color:var(--or)}li.bst .dot{border-color:var(--pk)}
+.tl .t{font-weight:700}.tl .w{font-size:14px;color:var(--mute)}
+.notes{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}.notes li{margin-bottom:4px}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--gr);color:light-dark(#fff,#0E2219);cursor:pointer}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.saverow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.msg{font-size:14px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media(max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpi .v{font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
+.kpi .k{color:var(--mute);font-size:14px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px}
+.track{height:22px;background:var(--or2);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}.track .h{background:var(--gr)}.track .r{background:var(--pk)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:4px 0 12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--gr)}
+.legend span.r::before{background:var(--pk)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.x{text-align:right}
+.del{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-height:32px;padding:2px 10px;cursor:pointer}
+.scroll{overflow-x:auto}
+footer{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 32px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+footer b{color:var(--orInk)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.res{transition:border-color .25s}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="hd">
+<div>
+<h1>PCV Catch-up Calculator</h1>
+<p class="sub">วัคซีน PCV10 (Pneumosil) ในแผนงาน NIP · ป้องกัน IPD</p>
+</div>
+</div>
+</header>
+
+<main>
+<section id="vCalc">
+<div class="grid">
+<div class="stack">
+<div class="card">
+<div class="step"><span class="num">1</span><div><h2>อายุเด็กวันนี้</h2><p class="hint">อายุที่จะเริ่มรับ PCV เข็มแรก (เดือน)</p></div></div>
+<div class="chips" id="ages"></div>
+</div>
+<div class="card">
+<div class="step"><span class="num">2</span><div><h2>ภาวะเสี่ยง</h2><p class="hint">กลุ่มเสี่ยงสูงใช้สูตร 3p+1</p></div></div>
+<div class="seg">
+<button type="button" data-r="healthy" aria-pressed="true">แข็งแรงดี</button>
+<button type="button" data-r="high" aria-pressed="false">กลุ่มเสี่ยง + โรค</button>
+</div>
+<div class="conds" id="conds"></div>
+<div id="otherWrap" hidden style="margin-top:10px"><label for="other" class="hint">ระบุโรคอื่น</label><input id="other" class="other" maxlength="80" placeholder="เช่น Down syndrome"></div>
+</div>
+<p class="hint">คำนวณกรณีเด็ก <b>ยังไม่เคยได้รับ PCV</b> และเริ่มเข็มแรกวันนี้ ถ้าเคยได้รับมาแล้ว ให้นับเข็มต่อ ไม่ต้องเริ่มใหม่</p>
+</div>
+
+<div class="card res" id="res" aria-live="polite">
+<span class="tag" id="rTag"></span>
+<h2 id="rTitle" style="margin-top:10px;font-size:24px"></h2>
+<div class="big">
+<div class="box today"><div class="k">วันนี้</div><div class="v" id="rToday"></div><div class="d" id="rTodayW"></div></div>
+<div class="box next"><div class="k">นัดครั้งถัดไป</div><div class="v" id="rNext"></div><div class="d" id="rNextW"></div></div>
+</div>
+<h2 style="font-size:17px">ตารางทั้งหมด</h2>
+<ol class="tl" id="rTl"></ol>
+<ul class="notes" id="rNotes"></ul>
+<p class="msg" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)">ใช้ประกอบการตัดสินใจ ไม่ทดแทนดุลยพินิจของแพทย์ · อัปเดต ธ.ค. 2569</p>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer><span>อ้างอิง: คำแนะนำการให้บริการวัคซีน PCV และการให้วัคซีนเด็กมารับล่าช้า (กรมควบคุมโรค & สมาคมโรคติดเชื้อในเด็กฯ, ต.ค. 2569)</span><span>Credit: <b>Pediatric Infectious Disease Unit, KKU</b></span></footer>
+
+<script>
+{
+const AGES=[["2","2"],["4","4"],["6","6"],["7-8","7–8"],["9","9"],["10-11","10–11"],["12","12"],["13-17","13–17"],["18","18"],["19-23","19–23"],["24+","≥ 24"]];
+const AGE_LABEL=Object.fromEntries(AGES.map(a=>[a[0],a[1]+" ด."]));
+const CONDS=[["immuno","ภูมิคุ้มกันบกพร่อง"],["asplenia","ไม่มีม้าม/ม้ามบกพร่อง"],["heart","โรคหัวใจเรื้อรัง"],["lung","โรคปอดเรื้อรัง"],["kidney","โรคไตเรื้อรัง"],["other","อื่นๆ"]];
+const COND_LABEL=Object.fromEntries(CONDS);
+const B12="DTP-HB-Hib",HIGH_NOTE="ปรึกษากุมารแพทย์เพื่อประเมินประวัติวัคซีนและภาวะเสี่ยงรายบุคคล อาจต้องพิจารณาวัคซีนนิวโมค็อกคัสชนิดอื่นเพิ่มเติมนอกแผนงานฯ";
+// d: [label, when, with, kind]  kind: now|p|b
+const S={
+healthy:{
+"2":{s:"2p+1",next:["2 เดือน","อายุ 4 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 2 เดือน",B12+"1 + IPV1 + Rota1","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],["Booster","อายุ 12 เดือน","พร้อม MMR1","b"]]},
+"4":{s:"2p+1",next:["2 เดือน","อายุ 6 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["Booster","อายุ 12 เดือน","พร้อม MMR1","b"]]},
+"6":{s:"2p+1",next:["1–2 เดือน","อายุ 7–8 เดือน (หรือ 3 เดือน พร้อม LAJE1 ที่ 9 เดือน)"],d:[["เข็มที่ 1","วันนี้ · อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","now"],["เข็มที่ 2","อายุ 7–8 เดือน","หรือพร้อม LAJE1 เมื่ออายุ 9 เดือน","p"],["Booster","อายุ 12 เดือน","พร้อม MMR1","b"]]},
+"7-8":{s:"2p+1",next:["1 เดือน","อายุ 8–9 เดือน · แนะนำนัดพร้อม LAJE1 ที่ 9 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 7–8 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 8 เดือน หรือพร้อม LAJE1 ที่ 9 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 2 อย่างน้อย 8 สัปดาห์","b"]]},
+"9":{s:"2p+1",next:["1 เดือน","อายุ 10 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 9 เดือน","พร้อม LAJE1","now"],["เข็มที่ 2","อายุ 10 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 2 อย่างน้อย 8 สัปดาห์","b"]]},
+"10-11":{s:"2p+1",next:["1 เดือน","อายุ 11–12 เดือน · นัดพร้อม MMR1 ที่ 12 เดือนได้"],d:[["เข็มที่ 1","วันนี้ · อายุ 10–11 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 11 เดือน หรือพร้อม MMR1 ที่ 12 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 15–18 เดือน","ห่างเข็มที่ 2 อย่างน้อย 8 สัปดาห์","b"]]},
+"12":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","อายุ 14 เดือน (ไม่ควรเกิน 18 เดือน)"],d:[["เข็มที่ 1","วันนี้ · อายุ 12 เดือน","พร้อม MMR1","now"],["เข็มที่ 2","เร็วที่สุด ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","ไม่ควรเกินอายุ 18 เดือน","p"]]},
+"13-17":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","ห่างอย่างน้อย 8 สัปดาห์"],d:[["เข็มที่ 1","วันนี้ · อายุ 13–17 เดือน","ให้ทันที","now"],["เข็มที่ 2","ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","อายุ 15–16 เดือน นัดพร้อม DTP4 + OPV4 + MMR2 ที่ 18 เดือนได้ · ต้องก่อนอายุ 2 ปี","p"]]},
+"18":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","อายุ 20 เดือน (ก่อนอายุ 2 ปี)"],d:[["เข็มที่ 1","วันนี้ · อายุ 18 เดือน","พร้อม DTP4 + OPV4 + MMR2","now"],["เข็มที่ 2","ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","ต้องก่อนอายุ 2 ปี","p"]]},
+"19-23":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","ห่างอย่างน้อย 8 สัปดาห์"],d:[["เข็มที่ 1","วันนี้ · อายุ 19–23 เดือน","ให้ทันที","now"],["เข็มที่ 2","ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","ถ้าครบนัดเมื่ออายุ ≥ 24 เดือน ใช้ PCV นอกแผนงานฯ ที่รับรองตามอายุ","p"]],n:["เด็กอายุ 22–23 เดือน เข็มที่ 2 จะเลยอายุ 2 ปี ซึ่ง Pneumosil ไม่ได้รับรอง"]}
+}};
+S.high={
+"2":{s:"3p+1",next:["2 เดือน","อายุ 4 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 2 เดือน",B12+"1 + IPV1 + Rota1","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],["เข็มที่ 3","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["Booster","อายุ 12–15 เดือน","พร้อม MMR1 ที่ 12 เดือนได้","b"]]},
+"4":{s:"3p+1 (catch-up)",next:["2 เดือน","อายุ 6 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["เข็มที่ 3","อายุ 8 เดือน หรือพร้อม LAJE1 ที่ 9 เดือน","ห่างเข็มที่ 2 อย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 3 อย่างน้อย 8 สัปดาห์","b"]],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]},
+"6":{s:"3p+1 (catch-up)",next:["1 เดือน","อายุ 7 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","now"],["เข็มที่ 2","อายุ 7 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["เข็มที่ 3","อายุ 9 เดือน","พร้อม LAJE1","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 3 อย่างน้อย 8 สัปดาห์","b"]],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]}
+};
+const NA={s:"ไม่ใช้ Pneumosil",na:1,today:"ไม่ใช้ PCV10 (NIP)",todayW:"Pneumosil รับรองถึงก่อนอายุครบ 2 ปี",next:["ตามชนิดวัคซีน","ใช้ PCV นอกแผนงานฯ"],d:[["PCV13 / PCV15 / PCV20","1 โดส ถือว่าครบชุด","วัคซีนนอกแผนงานฯ","now"],["PCV10 (Synflorix)","2 โดส ห่างกันอย่างน้อย 8 สัปดาห์","รับรองถึงก่อนอายุครบ 5 ปี","p"]],n:["เลือกวัคซีนที่ได้รับการรับรองตามอายุของเด็ก (อายุ 24 เดือน–5 ปี)"]};
+
+let age="2",risk="healthy";const conds=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("ages").innerHTML=AGES.map(([k,l])=>`<button type="button" class="chip" data-a="${k}" aria-pressed="${k===age}"><b>${l}</b><small>เดือน</small></button>`).join("");
+$("conds").innerHTML=CONDS.map(([k,l])=>`<label class="cond"><input type="checkbox" value="${k}">${l}</label>`).join("");
+
+function pick(){
+  if(age==="24+")return NA;
+  return (risk==="high"&&S.high[age])||S.healthy[age];
+}
+function render(){
+  document.querySelectorAll("#ages .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===age));
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===risk));
+  $("conds").classList.toggle("on",risk==="high");
+  $("otherWrap").hidden=!(risk==="high"&&conds.has("other"));
+  const p=pick(),hi=risk==="high";
+  $("res").className="card res"+(p.na?" na":hi?" high":"");
+  $("rTag").textContent=(hi?"กลุ่มเสี่ยง":"แข็งแรงดี")+" · อายุ "+AGE_LABEL[age];
+  $("rTitle").textContent="สูตร "+p.s;
+  $("rToday").textContent=p.na?p.today:"PCV เข็มที่ 1";
+  $("rTodayW").textContent=p.na?p.todayW:p.d[0][2];
+  $("rNext").textContent=p.na?p.next[0]:"อีก "+p.next[0];
+  $("rNextW").textContent=p.next[1];
+  $("rTl").innerHTML=p.d.map(x=>`<li class="${x[3]==="now"?"now":x[3]==="b"?"bst":""}"><span class="dot"></span><div><div class="t">${x[0]} — ${x[1]}</div><div class="w">${x[2]}</div></div></li>`).join("");
+  const notes=[...(p.n||[])];
+  if(hi&&!p.na){if(!S.high[age])notes.push("เริ่มเข็มแรกเมื่ออายุ ≥ 7 เดือน ใช้ตาราง catch-up เดียวกับเด็กแข็งแรง");notes.push(HIGH_NOTE);}
+  if(!p.na&&p.d.some(x=>/Rota3\*/.test(x[2])))notes.push("* การให้ Rota เป็นไปตามชนิดวัคซีน จำนวนโดส และเกณฑ์อายุที่กำหนด");
+  $("rNotes").innerHTML=notes.map(n=>`<li>${n}</li>`).join("");
+}
+$("ages").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;age=b.dataset.a;render()});
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;risk=b.dataset.r;render()});
+$("conds").addEventListener("change",e=>{const v=e.target.value;e.target.checked?conds.add(v):conds.delete(v);render()});
+
+render();
+}
+</script>
+</body>
+</html>
