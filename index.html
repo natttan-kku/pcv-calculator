@@ -11,7 +11,7 @@
    IDEA: an appointment card — today's dose stamped, next visit circled
    PICTURE: the live result card with a dose timeline, large beside the inputs
    COLOUR and TYPE: orange (dominant), green (support), pink accent; Anuphan
-   LAYOUT: two columns (inputs | result) collapsing to one under 860px; stats on its own tab */
+   LAYOUT: two columns (inputs | result) collapsing to one under 860px */
 :root{color-scheme:light dark;
 --bg:light-dark(#FFF8F1,#16120E);--card:light-dark(#FFFFFF,#221B15);--ink:light-dark(#2A1E14,#F6ECE2);--mute:light-dark(#6E5B4B,#BFAE9E);
 --line:light-dark(#F0DCC8,#3A2E24);--or:#E2661A;--or2:light-dark(#FDE6D3,#4A2A14);--orInk:light-dark(#A9440A,#FFB27A);
@@ -20,15 +20,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--or);color:#fff;padding:22px max(5vw,16px) 0}
-.hd{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t n";align-items:end;gap:10px 20px}
-.hd>div:first-child{grid-area:t}.hd nav{grid-area:n;justify-self:end}
-@media(max-width:600px){.hd{grid-template-areas:"t t" "n n"}.hd nav{justify-self:start}}
+header{background:var(--or);color:#fff;padding:22px max(5vw,16px)}
+.hd{max-width:1180px;margin:0 auto}
 h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:700;text-wrap:balance}
 .sub{margin:6px 0 0;color:#FFE9D9;font-size:15px}
-nav{display:flex;gap:6px}
-nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
-nav a[aria-current=page]{background:var(--bg);color:var(--orInk)}
 main{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 40px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -43,7 +38,7 @@ h2{margin:0 0 4px;font-size:20px;line-height:1.2}
 .chip{font:inherit;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:6px 4px;line-height:1.15}
 .chip b{display:block;font-size:19px}.chip small{font-size:13px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}.chip[aria-pressed=true] small{color:#FFE9D9}
-.chip:focus-visible,.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible,.cond:focus-within{outline:3px solid var(--pk);outline-offset:2px}
+.chip:focus-visible,.seg button:focus-visible,.cond:focus-within{outline:3px solid var(--pk);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{font:inherit;font-weight:600;min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true][data-r=healthy]{background:var(--gr);border-color:var(--gr);color:light-dark(#fff,#0E2219)}
@@ -80,39 +75,12 @@ ol.tl li:last-child::before{display:none}
 li.now .dot{background:var(--or);border-color:var(--or)}li.bst .dot{border-color:var(--pk)}
 .tl .t{font-weight:700}.tl .w{font-size:14px;color:var(--mute)}
 .notes{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}.notes li{margin-bottom:4px}
-.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--gr);color:light-dark(#fff,#0E2219);cursor:pointer}
-.btn[disabled]{opacity:.55;cursor:default}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.saverow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
-.msg{font-size:14px;color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
-@media(max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}}
-.kpi .v{font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
-.kpi .k{color:var(--mute);font-size:14px}
-.bars{display:flex;flex-direction:column;gap:8px}
-.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px}
-.track{height:22px;background:var(--or2);border-radius:6px;overflow:hidden;display:flex}
-.track i{display:block;height:100%}.track .h{background:var(--gr)}.track .r{background:var(--pk)}
-.bar .n{text-align:right;font-variant-numeric:tabular-nums}
-.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:4px 0 12px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--gr)}
-.legend span.r::before{background:var(--pk)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
-td.x{text-align:right}
 .altl{margin:6px 0 10px;padding-left:20px;font-size:15px}.altl li{margin-bottom:6px}table.alt{font-size:14px;margin:4px 0 6px}@media(min-width:601px){table.alt td{padding:7px 6px}}
-.del{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-height:32px;padding:2px 10px;cursor:pointer}
-.scroll{overflow-x:auto}
 footer{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 32px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 footer b{color:var(--orInk)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.res{transition:border-color .25s}}
-@media(max-width:600px){.tstack thead{display:none}.tstack tr{display:grid;padding-block:10px}.tstack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.tstack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.tstack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.tstack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
@@ -121,10 +89,6 @@ footer b{color:var(--orInk)}
 <h1>PCV <span style="white-space:nowrap">Catch-up</span> Calculator</h1>
 <p class="sub">ใช้สำหรับการให้บริการวัคซีน PCV ตามแผนงานสร้างเสริมภูมิคุ้มกันโรคแห่งชาติ (NIP) เพื่อป้องกัน Invasive Pneumococcal Disease (IPD)</p>
 </div>
-<nav aria-label="หน้า">
-<a href="#calc" id="navCalc" aria-current="page">คำนวณ</a>
-<a href="#stats" id="navStats">สถิติเคส</a>
-</nav>
 </div>
 </header>
 
@@ -176,30 +140,10 @@ footer b{color:var(--orInk)}
 <ol class="tl" id="rTl"></ol>
 <div id="rAlt" hidden><h2 style="font-size:17px;margin-top:6px">PCV ทางเลือก และอายุที่รับรอง</h2><ul class="altl" id="rAltB"></ul></div>
 <ul class="notes" id="rNotes"></ul>
-<div class="saverow">
-<button class="btn" id="save" type="button">บันทึกเคสที่ฉีดวันนี้</button>
-<span class="msg" id="saveMsg"></span>
-</div>
 </div>
 </div>
 </section>
 
-<section id="vStats" hidden>
-<div class="kpis">
-<div class="card kpi"><div class="v" id="kTot">–</div><div class="k">เคสที่บันทึกทั้งหมด</div></div>
-<div class="card kpi"><div class="v" id="kH" style="color:var(--grInk)">–</div><div class="k">แข็งแรงดี</div></div>
-<div class="card kpi"><div class="v" id="kR" style="color:var(--pk)">–</div><div class="k">กลุ่มเสี่ยง</div></div>
-</div>
-<p class="msg" id="stMsg">กำลังโหลดข้อมูล…</p>
-<div class="two">
-<div class="card"><h2>แยกตามกลุ่มอายุ</h2><div class="legend"><span>แข็งแรงดี</span><span class="r">กลุ่มเสี่ยง</span></div><div class="bars" id="byAge"></div></div>
-<div class="card"><h2>โรค/ภาวะในกลุ่มเสี่ยง</h2><p class="hint" style="margin-bottom:12px">หนึ่งเคสอาจมีได้หลายภาวะ</p><div class="bars" id="byCond"></div></div>
-</div>
-<div class="card" style="margin-top:20px">
-<h2>เคสล่าสุด</h2>
-<div class="scroll"><table class="tstack"><thead><tr><th>วันที่</th><th>อายุ</th><th>ประวัติ</th><th>กลุ่ม</th><th>โรค/ภาวะ</th><th></th></tr></thead><tbody id="recent"></tbody></table></div>
-</div>
-</section>
 </main>
 
 <footer><span>อ้างอิง: คำแนะนำการให้บริการวัคซีน PCV และการให้วัคซีนเด็กมารับล่าช้า (กรมควบคุมโรค & สมาคมโรคติดเชื้อในเด็กฯ, ต.ค. 2569)</span><span>Credit: <b>Pediatric Infectious Disease Unit, KKU</b></span></footer>
@@ -377,74 +321,16 @@ function render(){
   if(bi>=0)notes.push(HIBST);
   if(!p.na&&p.d.some(x=>/Rota3\*/.test(x[2])))notes.push("* การให้ Rota เป็นไปตามชนิดวัคซีน จำนวนโดส และเกณฑ์อายุที่กำหนด");
   $("rNotes").innerHTML=notes.map(n=>`<li>${n}</li>`).join("");
-  $("save").disabled=!p.give;
-  $("save").textContent=!p.give?"วันนี้ไม่ได้ฉีด PCV":p.na?"บันทึกเคส (ใช้ PCV ทางเลือก)":"บันทึกเคสที่ฉีดวันนี้";
 }
-const clr=()=>{$("saveMsg").textContent=""};
-$("ages").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;age=b.dataset.a;clr();render()});
-$("risk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;risk=b.dataset.r;clr();render()});
-$("histSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;hist=+b.dataset.h;clr();render()});
-$("nDoses").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;nD=+b.dataset.n;clr();render()});
-$("lastAge").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;last=b.dataset.l;clr();render()});
-$("f12Seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;f12=b.dataset.f==="1";clr();render()});
+$("ages").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;age=b.dataset.a;render()});
+$("risk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;risk=b.dataset.r;render()});
+$("histSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;hist=+b.dataset.h;render()});
+$("nDoses").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;nD=+b.dataset.n;render()});
+$("lastAge").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;last=b.dataset.l;render()});
+$("f12Seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;f12=b.dataset.f==="1";render()});
 $("conds").addEventListener("change",e=>{const v=e.target.value;e.target.checked?conds.add(v):conds.delete(v);render()});
 
-/* views */
-function route(){const st=location.hash==="#stats";$("vCalc").hidden=st;$("vStats").hidden=!st;
-  $("navCalc").setAttribute("aria-current",st?"false":"page");$("navStats").setAttribute("aria-current",st?"page":"false");}
-addEventListener("hashchange",route);route();render();
-
-/* database */
-let db=null,cases=[],lastId=null,readOnly=false;
-$("save").addEventListener("click",async()=>{
-  const m=$("saveMsg");
-  if(!db){m.textContent="ยังเชื่อมต่อฐานข้อมูลไม่ได้ — ต้องเข้าสู่ระบบ claude.ai";return}
-  if(readOnly){m.textContent="บัญชีนี้มีสิทธิ์ดูอย่างเดียว บันทึกไม่ได้";return}
-  if(risk==="high"&&conds.size===0){m.textContent="กรุณาเลือกโรค/ภาวะเสี่ยงอย่างน้อย 1 ข้อ";return}
-  const btn=$("save");btn.disabled=true;m.textContent="กำลังบันทึก…";
-  const rec={at:new Date().toISOString(),age,risk,hist:hist?{n:nD,last,f12:nD===2&&RANGE[last][0]>=12?f12:null}:null,conds:risk==="high"?[...conds]:[],other:risk==="high"&&conds.has("other")?$("other").value.trim().slice(0,80):"",scheme:pick().s};
-  try{const ref=await db.collection("cases").add(rec);lastId=ref.id;
-    m.innerHTML='บันทึกแล้ว ✓ <button type="button" class="del" id="undo">ยกเลิก</button>';
-    $("undo").onclick=async()=>{try{await db.doc("cases/"+lastId).delete();m.textContent="ยกเลิกการบันทึกแล้ว"}catch(e){m.textContent="ยกเลิกไม่สำเร็จ"}};
-  }catch(e){
-    if(e&&e.code==="invalid_argument"){readOnly=true;m.textContent="บัญชีนี้มีสิทธิ์ดูอย่างเดียว บันทึกไม่ได้"}
-    else if(e&&e.code==="quota_exceeded")m.textContent="ฐานข้อมูลเต็ม กรุณาแจ้งผู้ดูแล";
-    else m.textContent="บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
-  }finally{btn.disabled=false}
-});
-
-function bars(el,rows,max){
-  el.innerHTML=rows.map(r=>{const t=r.h+r.r;return `<div class="bar"><span>${esc(r.l)}</span><div class="track" role="img" aria-label="${esc(r.l)} ${t} เคส"><i class="h" style="width:${max?r.h/max*100:0}%"></i><i class="r" style="width:${max?r.r/max*100:0}%"></i></div><span class="n">${t}</span></div>`}).join("");
-}
-function stats(){
-  const h=cases.filter(c=>c.risk!=="high").length,r=cases.length-h;
-  $("kTot").textContent=cases.length;$("kH").textContent=h;$("kR").textContent=r;
-  $("stMsg").textContent=cases.length?"":"ยังไม่มีเคสที่บันทึก — กด “บันทึกเคสที่ฉีดวันนี้” ในหน้าคำนวณ";
-  const ag=AGES.map(([k])=>({l:AGE_LABEL[k],h:cases.filter(c=>c.age===k&&c.risk!=="high").length,r:cases.filter(c=>c.age===k&&c.risk==="high").length}));
-  const KS=new Set(AGES.map(x=>x[0])),old=cases.filter(c=>!KS.has(c.age));
-  if(old.length)ag.push({l:"ช่วงอายุเดิม",h:old.filter(c=>c.risk!=="high").length,r:old.filter(c=>c.risk==="high").length});
-  bars($("byAge"),ag,Math.max(1,...ag.map(a=>a.h+a.r)));
-  const cc=CONDS.map(([k,l])=>({l,h:0,r:cases.filter(c=>Array.isArray(c.conds)&&c.conds.includes(k)).length})).filter(x=>x.r);
-  if(cc.length)bars($("byCond"),cc,Math.max(1,...cc.map(a=>a.r)));else $("byCond").innerHTML='<p class="hint">ยังไม่มีเคสกลุ่มเสี่ยง</p>';
-  $("byCond").querySelectorAll(".bar").forEach(b=>b.style.gridTemplateColumns="150px minmax(0,1fr) 40px");
-  $("recent").innerHTML=cases.slice(0,30).map(c=>{
-    const d=new Date(c.at);const ds=isNaN(d)?"":d.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"})+" "+d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
-    const cs=(Array.isArray(c.conds)?c.conds:[]).map(k=>k==="other"&&c.other?String(c.other):(COND_LABEL[k]||k)).join(", ");
-    return `<tr><td>${esc(ds)}</td><td>${esc(AGE_LABEL[c.age]||c.age)}</td><td>${esc(c.hist&&c.hist.n?"เคยได้ "+c.hist.n+" เข็ม (ล่าสุด "+(AGE_LABEL[c.hist.last]||"")+")":"เข็มแรก")}</td><td>${c.risk==="high"?"กลุ่มเสี่ยง":"แข็งแรงดี"}</td><td>${esc(cs)}</td><td class="x"><button type="button" class="del" data-id="${esc(c.id)}">ลบ</button></td></tr>`}).join("");
-}
-$("recent").addEventListener("click",async e=>{const b=e.target.closest(".del");if(!b||!db)return;
-  if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="ยืนยันลบ";return}
-  b.disabled=true;try{await db.doc("cases/"+b.dataset.id).delete()}catch(err){b.textContent="ลบไม่ได้";b.disabled=false}});
-
-(async()=>{
-  try{db=window.claude&&await window.claude.use("db")}catch(e){db=null}
-  if(!db){$("stMsg").textContent="ไม่สามารถเชื่อมต่อฐานข้อมูล (ต้องเข้าสู่ระบบ) — ยังใช้เครื่องคำนวณได้ตามปกติ";return}
-  const timer=setTimeout(()=>{$("stMsg").textContent="ยังโหลดข้อมูลไม่ได้ อาจเป็นข้อมูลไม่ล่าสุด"},10000);
-  db.collection("cases").orderBy("at","desc").limit(1000).onSnapshot(snap=>{
-    if(!snap.metadata.fromCache)clearTimeout(timer);
-    cases=snap.docs.map(d=>({id:d.id,...d.data()}));stats();
-  },err=>{clearTimeout(timer);$("stMsg").textContent="โหลดข้อมูลไม่สำเร็จ"});
-})();
+render();
 }
 </script>
 </body>
