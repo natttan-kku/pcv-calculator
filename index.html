@@ -20,8 +20,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--or);color:#fff;padding:22px max(5vw,16px)}
-.hd{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+header{background:var(--or);color:#fff;padding:22px max(5vw,16px) 0}
+.hd{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t n";align-items:end;gap:10px 20px}
+.hd>div:first-child{grid-area:t}.hd nav{grid-area:n;justify-self:end}
+@media(max-width:600px){.hd{grid-template-areas:"t t" "n n"}.hd nav{justify-self:start}}
 h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:700;text-wrap:balance}
 .sub{margin:6px 0 0;color:#FFE9D9;font-size:15px}
 nav{display:flex;gap:6px}
@@ -101,23 +103,28 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.x{text-align:right}
+.altl{margin:6px 0 10px;padding-left:20px;font-size:15px}.altl li{margin-bottom:6px}table.alt{font-size:14px;margin:4px 0 6px}@media(min-width:601px){table.alt td{padding:7px 6px}}
 .del{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-height:32px;padding:2px 10px;cursor:pointer}
 .scroll{overflow-x:auto}
 footer{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 32px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 footer b{color:var(--orInk)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){.res{transition:border-color .25s}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){.tstack thead{display:none}.tstack tr{display:grid;padding-block:10px}.tstack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.tstack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.tstack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.tstack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
 <div class="hd">
 <div>
-<h1>PCV Catch-up Calculator</h1>
-<p class="sub">วัคซีน PCV10 (Pneumosil) ในแผนงาน NIP · ป้องกัน IPD</p>
+<h1>PCV <span style="white-space:nowrap">Catch-up</span> Calculator</h1>
+<p class="sub">ใช้สำหรับการให้บริการวัคซีน PCV ตามแผนงานสร้างเสริมภูมิคุ้มกันโรคแห่งชาติ (NIP) เพื่อป้องกัน Invasive Pneumococcal Disease (IPD)</p>
 </div>
+<nav aria-label="หน้า">
+<a href="#calc" id="navCalc" aria-current="page">คำนวณ</a>
+<a href="#stats" id="navStats">สถิติเคส</a>
+</nav>
 </div>
 </header>
 
@@ -126,7 +133,7 @@ footer b{color:var(--orInk)}
 <div class="grid">
 <div class="stack">
 <div class="card">
-<div class="step"><span class="num">1</span><div><h2>อายุเด็กวันนี้</h2><p class="hint">อายุปัจจุบัน (เดือน)</p></div></div>
+<div class="step"><span class="num">1</span><div><h2>อายุวันนี้ (เดือน)</h2></div></div>
 <div class="chips" id="ages"></div>
 </div>
 <div class="card">
@@ -165,52 +172,88 @@ footer b{color:var(--orInk)}
 <div class="box today"><div class="k">วันนี้</div><div class="v" id="rToday"></div><div class="d" id="rTodayW"></div></div>
 <div class="box next"><div class="k">นัดครั้งถัดไป</div><div class="v" id="rNext"></div><div class="d" id="rNextW"></div></div>
 </div>
-<h2 style="font-size:17px">ตารางทั้งหมด</h2>
+<h2 style="font-size:17px" id="rTlH">ตารางทั้งหมด</h2>
 <ol class="tl" id="rTl"></ol>
+<div id="rAlt" hidden><h2 style="font-size:17px;margin-top:6px">PCV ทางเลือก และอายุที่รับรอง</h2><ul class="altl" id="rAltB"></ul></div>
 <ul class="notes" id="rNotes"></ul>
-<p class="msg" style="margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)">ใช้ประกอบการตัดสินใจ ไม่ทดแทนดุลยพินิจของแพทย์ · อัปเดต ธ.ค. 2569</p>
+<div class="saverow">
+<button class="btn" id="save" type="button">บันทึกเคสที่ฉีดวันนี้</button>
+<span class="msg" id="saveMsg"></span>
+</div>
 </div>
 </div>
 </section>
 
+<section id="vStats" hidden>
+<div class="kpis">
+<div class="card kpi"><div class="v" id="kTot">–</div><div class="k">เคสที่บันทึกทั้งหมด</div></div>
+<div class="card kpi"><div class="v" id="kH" style="color:var(--grInk)">–</div><div class="k">แข็งแรงดี</div></div>
+<div class="card kpi"><div class="v" id="kR" style="color:var(--pk)">–</div><div class="k">กลุ่มเสี่ยง</div></div>
+</div>
+<p class="msg" id="stMsg">กำลังโหลดข้อมูล…</p>
+<div class="two">
+<div class="card"><h2>แยกตามกลุ่มอายุ</h2><div class="legend"><span>แข็งแรงดี</span><span class="r">กลุ่มเสี่ยง</span></div><div class="bars" id="byAge"></div></div>
+<div class="card"><h2>โรค/ภาวะในกลุ่มเสี่ยง</h2><p class="hint" style="margin-bottom:12px">หนึ่งเคสอาจมีได้หลายภาวะ</p><div class="bars" id="byCond"></div></div>
+</div>
+<div class="card" style="margin-top:20px">
+<h2>เคสล่าสุด</h2>
+<div class="scroll"><table class="tstack"><thead><tr><th>วันที่</th><th>อายุ</th><th>ประวัติ</th><th>กลุ่ม</th><th>โรค/ภาวะ</th><th></th></tr></thead><tbody id="recent"></tbody></table></div>
+</div>
+</section>
 </main>
 
 <footer><span>อ้างอิง: คำแนะนำการให้บริการวัคซีน PCV และการให้วัคซีนเด็กมารับล่าช้า (กรมควบคุมโรค & สมาคมโรคติดเชื้อในเด็กฯ, ต.ค. 2569)</span><span>Credit: <b>Pediatric Infectious Disease Unit, KKU</b></span></footer>
 
 <script>
 {
-const AGES=[["2","2"],["4","4"],["6","6"],["7-8","7–8"],["9","9"],["10-11","10–11"],["12","12"],["13-17","13–17"],["18","18"],["19-23","19–23"],["24+","≥ 24"]];
-const AGE_LABEL=Object.fromEntries(AGES.map(a=>[a[0],a[1]+" ด."]));
-const CONDS=[["immuno","ภูมิคุ้มกันบกพร่อง"],["asplenia","ไม่มีม้าม/ม้ามบกพร่อง"],["heart","โรคหัวใจเรื้อรัง"],["lung","โรคปอดเรื้อรัง"],["kidney","โรคไตเรื้อรัง"],["other","อื่นๆ"]];
+const AGES=[["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7-8","7–8"],["9","9"],["10-11","10–11"],["12","12"],["13-17","13–17"],["18","18"],["19-21","19–21"],["22-23","22–23"],["24+","≥ 24"]];
+const AGE_LABEL={...Object.fromEntries(AGES.map(a=>[a[0],a[1]+" เดือน"])),"13-16":"13–16 เดือน","17-18":"17–18 เดือน","19-23":"19–23 เดือน"};
+const CONDS=[["immuno","ภูมิคุ้มกันบกพร่อง"],["asplenia","ไม่มีม้าม/ม้ามบกพร่อง"],["heart","โรคหัวใจเรื้อรัง"],["lung","โรคปอดเรื้อรัง"],["kidney","โรคไตเรื้อรัง"],["diabetes","โรคเบาหวาน"],["csf","CSF leak / cochlear implant"],["other","อื่นๆ"]];
 const COND_LABEL=Object.fromEntries(CONDS);
-const B12="DTP-HB-Hib",HIGH_NOTE="ปรึกษากุมารแพทย์เพื่อประเมินประวัติวัคซีนและภาวะเสี่ยงรายบุคคล อาจต้องพิจารณาวัคซีนนิวโมค็อกคัสชนิดอื่นเพิ่มเติมนอกแผนงานฯ";
-// d: [label, when, with, kind]  kind: now|p|b
-const S={
-healthy:{
-"2":{s:"2p+1",next:["2 เดือน","อายุ 4 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 2 เดือน",B12+"1 + IPV1 + Rota1","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],["Booster","อายุ 12 เดือน","พร้อม MMR1","b"]]},
-"4":{s:"2p+1",next:["2 เดือน","อายุ 6 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["Booster","อายุ 12 เดือน","พร้อม MMR1","b"]]},
-"6":{s:"2p+1",next:["1–2 เดือน","อายุ 7–8 เดือน (หรือ 3 เดือน พร้อม LAJE1 ที่ 9 เดือน)"],d:[["เข็มที่ 1","วันนี้ · อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","now"],["เข็มที่ 2","อายุ 7–8 เดือน","หรือพร้อม LAJE1 เมื่ออายุ 9 เดือน","p"],["Booster","อายุ 12 เดือน","พร้อม MMR1","b"]]},
-"7-8":{s:"2p+1",next:["1 เดือน","อายุ 8–9 เดือน · แนะนำนัดพร้อม LAJE1 ที่ 9 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 7–8 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 8 เดือน หรือพร้อม LAJE1 ที่ 9 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 2 อย่างน้อย 8 สัปดาห์","b"]]},
-"9":{s:"2p+1",next:["1 เดือน","อายุ 10 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 9 เดือน","พร้อม LAJE1","now"],["เข็มที่ 2","อายุ 10 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 2 อย่างน้อย 8 สัปดาห์","b"]]},
-"10-11":{s:"2p+1",next:["1 เดือน","อายุ 11–12 เดือน · นัดพร้อม MMR1 ที่ 12 เดือนได้"],d:[["เข็มที่ 1","วันนี้ · อายุ 10–11 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 11 เดือน หรือพร้อม MMR1 ที่ 12 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 15–18 เดือน","ห่างเข็มที่ 2 อย่างน้อย 8 สัปดาห์","b"]]},
-"12":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","อายุ 14 เดือน (ไม่ควรเกิน 18 เดือน)"],d:[["เข็มที่ 1","วันนี้ · อายุ 12 เดือน","พร้อม MMR1","now"],["เข็มที่ 2","เร็วที่สุด ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","ไม่ควรเกินอายุ 18 เดือน","p"]]},
-"13-17":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","ห่างอย่างน้อย 8 สัปดาห์"],d:[["เข็มที่ 1","วันนี้ · อายุ 13–17 เดือน","ให้ทันที","now"],["เข็มที่ 2","ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","อายุ 15–16 เดือน นัดพร้อม DTP4 + OPV4 + MMR2 ที่ 18 เดือนได้ · ต้องก่อนอายุ 2 ปี","p"]]},
-"18":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","อายุ 20 เดือน (ก่อนอายุ 2 ปี)"],d:[["เข็มที่ 1","วันนี้ · อายุ 18 เดือน","พร้อม DTP4 + OPV4 + MMR2","now"],["เข็มที่ 2","ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","ต้องก่อนอายุ 2 ปี","p"]]},
-"19-23":{s:"2 เข็ม ไม่ต้อง booster",next:["2 เดือน","ห่างอย่างน้อย 8 สัปดาห์"],d:[["เข็มที่ 1","วันนี้ · อายุ 19–23 เดือน","ให้ทันที","now"],["เข็มที่ 2","ห่างเข็มแรกอย่างน้อย 8 สัปดาห์","ถ้าครบนัดเมื่ออายุ ≥ 24 เดือน ใช้ PCV นอกแผนงานฯ ที่รับรองตามอายุ","p"]],n:["เด็กอายุ 22–23 เดือน เข็มที่ 2 จะเลยอายุ 2 ปี ซึ่ง Pneumosil ไม่ได้รับรอง"]}
+const B12="DTP-HB-Hib",HIGH_NOTE="ปรึกษากุมารแพทย์เพื่อประเมินประวัติวัคซีนและภาวะเสี่ยงรายบุคคล อาจต้องพิจารณาวัคซีนนิวโมค็อกคัสชนิดอื่นเพิ่มเติม";
+const V18="DTP4 + OPV4 + MMR2";
+const HIBST="เข็มกระตุ้น (booster) หรือเข็มสุดท้ายหลังอายุ 12 เดือน ในกลุ่มเสี่ยง: แนะนำ PCV20 (Prevnar20™) ซึ่งครอบคลุมสายพันธุ์ได้กว้างกว่า หากผู้ปกครองสามารถรับค่าใช้จ่ายได้ หากไม่สะดวก ให้ PCV10 (Pneumosil) ตามแผนงานฯ";
+const BST12=["Booster","อายุ 12 เดือน","พร้อม MMR1 · ห่างเข็มที่ 2 ≥ 8 สัปดาห์","b"];
+// next: [big text, detail]   d: [label, when, with, kind]
+const S={healthy:{
+"2":{s:"2p+1",next:["อายุ 4 เดือน","อีก 2 เดือน · พร้อม "+B12+"2 + IPV2 + Rota2"],d:[["เข็มที่ 1","วันนี้ · อายุ 2 เดือน",B12+"1 + IPV1 + Rota1","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],BST12]},
+"3":{s:"2p+1",next:["อายุ 4 เดือน","อีก 1 เดือน · พร้อม "+B12+"2 + IPV2 + Rota2"],d:[["เข็มที่ 1","วันนี้ · อายุ 3 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],BST12]},
+"4":{s:"2p+1",next:["อายุ 6 เดือน","อีก 2 เดือน · พร้อม "+B12+"3 + OPV3 + Rota3*"],d:[["เข็มที่ 1","วันนี้ · อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],BST12]},
+"5":{s:"2p+1",next:["อายุ 6 เดือน","อีก 1 เดือน · พร้อม "+B12+"3 + OPV3 + Rota3*"],d:[["เข็มที่ 1","วันนี้ · อายุ 5 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],BST12]},
+"6":{s:"2p+1",next:["อายุ 7–9 เดือน","อีก 1–3 เดือน · นัดพร้อม LAJE1 ที่อายุ 9 เดือนได้"],d:[["เข็มที่ 1","วันนี้ · อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","now"],["เข็มที่ 2","อายุ 7–9 เดือน","หรือพร้อม LAJE1 ที่อายุ 9 เดือน","p"],BST12]},
+"7-8":{s:"2p+1",next:["อายุ 9 เดือน","อีก 1–2 เดือน · พร้อม LAJE1"],d:[["เข็มที่ 1","วันนี้ · อายุ 7–8 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 9 เดือน","พร้อม LAJE1 · ห่างเข็มแรก ≥ 4 สัปดาห์","p"],BST12]},
+"9":{s:"2p+1",next:["อายุ 11–12 เดือน","อีก 2–3 เดือน · นัดพร้อม MMR1 ที่อายุ 12 เดือนได้"],d:[["เข็มที่ 1","วันนี้ · อายุ 9 เดือน","พร้อม LAJE1","now"],["เข็มที่ 2","อายุ 11–12 เดือน","หรือพร้อม MMR1 ที่อายุ 12 เดือน","p"],["Booster","อายุ 13–18 เดือน","ห่างเข็มที่ 2 ≥ 8 สัปดาห์ · นัดพร้อมวัคซีนอายุ 18 เดือนได้","b"]]},
+"10-11":{s:"2p+1",next:["อายุ 12 เดือน","อีก 1–2 เดือน · พร้อม MMR1"],d:[["เข็มที่ 1","วันนี้ · อายุ 10–11 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 12 เดือน","พร้อม MMR1 · ห่างเข็มแรก ≥ 4 สัปดาห์","p"],["Booster","อายุ 14–18 เดือน","ห่างเข็มที่ 2 ≥ 8 สัปดาห์ · นัดพร้อมวัคซีนอายุ 18 เดือนได้","b"]]},
+"12":{s:"2 เข็ม ไม่ต้อง booster",next:["อีก 2 เดือน","หรือนัดพร้อมวัคซีนอายุ 18 เดือน ("+V18+")"],d:[["เข็มที่ 1","วันนี้ · อายุ 12 เดือน","พร้อม MMR1","now"],["เข็มที่ 2 (สุดท้าย)","ห่างเข็มแรก ≥ 8 สัปดาห์","หรือพร้อมวัคซีนอายุ 18 เดือน","p"]]},
+"13-17":{s:"2 เข็ม ไม่ต้อง booster",next:["อีก 2 เดือน","เข็มที่ 2 · ห่างเข็มแรก ≥ 8 สัปดาห์ · ก่อนอายุ 2 ปี"],d:[["เข็มที่ 1","วันนี้ · อายุ 13–17 เดือน","ให้ทันที","now"],["เข็มที่ 2 (สุดท้าย)","อีก 2 เดือน","ห่างเข็มแรก ≥ 8 สัปดาห์ · ก่อนอายุ 2 ปี","p"]]},
+"18":{s:"2 เข็ม ไม่ต้อง booster",next:["อีก 2 เดือน","เข็มที่ 2 · ห่างเข็มแรก ≥ 8 สัปดาห์ · ก่อนอายุ 2 ปี"],d:[["เข็มที่ 1","วันนี้ · อายุ 18 เดือน","พร้อม "+V18,"now"],["เข็มที่ 2 (สุดท้าย)","อีก 2 เดือน","ห่างเข็มแรก ≥ 8 สัปดาห์ · ก่อนอายุ 2 ปี","p"]]},
+"19-21":{s:"2 เข็ม ไม่ต้อง booster",next:["อีก 2 เดือน","เข็มที่ 2 · ห่างเข็มแรก ≥ 8 สัปดาห์ · ก่อนอายุ 2 ปี"],d:[["เข็มที่ 1","วันนี้ · อายุ 19–21 เดือน","ให้ทันที","now"],["เข็มที่ 2 (สุดท้าย)","อีก 2 เดือน","ต้องก่อนอายุ 2 ปี","p"]]},
+"22-23":{s:"2 เข็ม ไม่ต้อง booster",alt:1,next:["อีก 2 เดือน","เข็มที่ 2 · ห่างเข็มแรก ≥ 8 สัปดาห์ · ถ้าถึงนัดอายุ ≥ 24 เดือน ใช้ PCV ทางเลือก"],d:[["เข็มที่ 1","วันนี้ · อายุ 22–23 เดือน","ให้ทันที","now"],["เข็มที่ 2 (สุดท้าย)","อีก 2 เดือน","ห่างเข็มแรก ≥ 8 สัปดาห์ · ถ้าถึงนัดอายุ ≥ 24 เดือน ใช้ PCV ทางเลือก","p"]]}
 }};
+const BSTH=["Booster","อายุ 12–15 เดือน","ห่าง primary เข็มสุดท้าย ≥ 8 สัปดาห์ · พร้อม MMR1 ที่ 12 เดือนได้","b"];
 S.high={
-"2":{s:"3p+1",next:["2 เดือน","อายุ 4 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 2 เดือน",B12+"1 + IPV1 + Rota1","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],["เข็มที่ 3","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["Booster","อายุ 12–15 เดือน","พร้อม MMR1 ที่ 12 เดือนได้","b"]]},
-"4":{s:"3p+1 (catch-up)",next:["2 เดือน","อายุ 6 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["เข็มที่ 3","อายุ 8 เดือน หรือพร้อม LAJE1 ที่ 9 เดือน","ห่างเข็มที่ 2 อย่างน้อย 4 สัปดาห์","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 3 อย่างน้อย 8 สัปดาห์","b"]],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]},
-"6":{s:"3p+1 (catch-up)",next:["1 เดือน","อายุ 7 เดือน"],d:[["เข็มที่ 1","วันนี้ · อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","now"],["เข็มที่ 2","อายุ 7 เดือน","ห่างเข็มแรกอย่างน้อย 4 สัปดาห์","p"],["เข็มที่ 3","อายุ 9 เดือน","พร้อม LAJE1","p"],["Booster","อายุ 12–15 เดือน","ห่างเข็มที่ 3 อย่างน้อย 8 สัปดาห์","b"]],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]}
+"2":{s:"3p+1",next:["อายุ 4 เดือน","อีก 2 เดือน · พร้อม "+B12+"2 + IPV2 + Rota2"],d:[["เข็มที่ 1","วันนี้ · อายุ 2 เดือน",B12+"1 + IPV1 + Rota1","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],["เข็มที่ 3","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],BSTH]},
+"3":{s:"3p+1",next:["อายุ 4 เดือน","อีก 1 เดือน · พร้อม "+B12+"2 + IPV2 + Rota2"],d:[["เข็มที่ 1","วันนี้ · อายุ 3 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","p"],["เข็มที่ 3","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],BSTH]},
+"4":{s:"3p+1 (catch-up)",next:["อายุ 6 เดือน","อีก 2 เดือน · พร้อม "+B12+"3 + OPV3 + Rota3*"],d:[["เข็มที่ 1","วันนี้ · อายุ 4 เดือน",B12+"2 + IPV2 + Rota2","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["เข็มที่ 3","อายุ 8 เดือน หรือพร้อม LAJE1 ที่ 9 เดือน","ห่างเข็มที่ 2 ≥ 4 สัปดาห์","p"],BSTH],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]},
+"5":{s:"3p+1 (catch-up)",next:["อายุ 6 เดือน","อีก 1 เดือน · พร้อม "+B12+"3 + OPV3 + Rota3*"],d:[["เข็มที่ 1","วันนี้ · อายุ 5 เดือน","ให้ทันที","now"],["เข็มที่ 2","อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","p"],["เข็มที่ 3","อายุ 8 เดือน หรือพร้อม LAJE1 ที่ 9 เดือน","ห่างเข็มที่ 2 ≥ 4 สัปดาห์","p"],BSTH],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]},
+"6":{s:"3p+1 (catch-up)",next:["อายุ 7 เดือน","เข็มที่ 2 · ห่างเข็มแรก ≥ 4 สัปดาห์"],d:[["เข็มที่ 1","วันนี้ · อายุ 6 เดือน",B12+"3 + OPV3 + Rota3*","now"],["เข็มที่ 2","อายุ 7 เดือน","ห่างเข็มแรก ≥ 4 สัปดาห์","p"],["เข็มที่ 3","อายุ 9 เดือน","พร้อม LAJE1","p"],BSTH],n:["ตาราง 3p+1 แบบ catch-up นี้จัดตามหลัก minimum interval ในคำแนะนำ"]}
 };
-const NA={s:"ไม่ใช้ Pneumosil",na:1,today:"ไม่ใช้ PCV10 (NIP)",todayW:"Pneumosil รับรองถึงก่อนอายุครบ 2 ปี",next:["ตามชนิดวัคซีน","ใช้ PCV นอกแผนงานฯ"],d:[["PCV13 / PCV15 / PCV20","1 โดส ถือว่าครบชุด","วัคซีนนอกแผนงานฯ","now"],["PCV10 (Synflorix)","2 โดส ห่างกันอย่างน้อย 8 สัปดาห์","รับรองถึงก่อนอายุครบ 5 ปี","p"]],n:["เลือกวัคซีนที่ได้รับการรับรองตามอายุของเด็ก (อายุ 24 เดือน–5 ปี)"]};
+const ALT=[["PCV10 (Synflorix™)","อายุตั้งแต่ 6 สัปดาห์ ถึง 5 ปี"],["PCV13 (Weuphoria™)","อายุตั้งแต่ 6 สัปดาห์ ถึง 6 ปี"],["PCV14 (Pneubevax14™)","อายุตั้งแต่ 6 สัปดาห์ ขึ้นไป"],["PCV13 (Prevnar13™), PCV15 (Vaxneuvance™) และ PCV20 (Prevnar20™)","อายุตั้งแต่ 6 สัปดาห์ขึ้นไป"]];
+const NA={s:"ใช้ PCV ทางเลือก",na:1,alt:1,today:"ไม่ใช้ Pneumosil",todayW:"PCV10 (NIP) รับรองถึงก่อนอายุครบ 2 ปี",next:["PCV ทางเลือก","จำนวนเข็มตามชนิดวัคซีนและอายุ"],d:[],n:["เด็กแข็งแรงอายุ 2–5 ปีที่ยังได้ไม่ครบ: PCV13 / PCV15 / PCV20 ให้ 1 เข็ม (ACIP)","จำนวนเข็มของแต่ละยี่ห้อตามเอกสารกำกับยาและทะเบียน อย."]};
 
+const HI24N="กลุ่มเสี่ยงอายุ 2–5 ปี: ได้ PCV น้อยกว่า 3 เข็ม ให้ PCV20 2 เข็ม ห่างกัน ≥ 8 สัปดาห์ · ได้ 3 เข็มแต่ยังไม่ครบชุด ให้ PCV20 1 เข็ม · ได้ครบชุดแล้วแต่ไม่เคยได้ PCV20 ให้ PCV20 1 เข็ม";
+const HI24N6="กลุ่มเสี่ยงอายุ 6 ปีขึ้นไปที่ยังไม่เคยได้ PCV แนะนำ PCV20 1 เข็ม · ถ้าเคยได้ PCV20 ครบชุดแล้ว ไม่ต้องให้เพิ่ม";
+function HI24(k,pre){
+  const d=[...pre,["PCV20 เข็มที่ 1","วันนี้ · อายุ ≥ 24 เดือน",pre.length?"ห่างเข็ม PCV ล่าสุด ≥ 8 สัปดาห์":"ให้ทันที","now"]];
+  if(k===2)d.push(["PCV20 เข็มที่ 2 (สุดท้าย)","อีก 2 เดือน","ห่างเข็มแรก ≥ 8 สัปดาห์","p"]);
+  return{s:"PCV20 สำหรับกลุ่มเสี่ยงอายุ ≥ 2 ปี",na:1,alt:1,today:"PCV20 เข็มที่ 1",todayW:!pre.length?"อายุ 2–5 ปี ให้ 2 เข็ม ห่างกัน ≥ 8 สัปดาห์ · อายุ ≥ 6 ปี ให้ 1 เข็ม":k===2?"ให้ 2 เข็ม ห่างกัน ≥ 8 สัปดาห์":"ให้ 1 เข็ม",next:k===2?"อีก 2 เดือน":"ไม่ต้องนัด PCV",nextW:k===2?"PCV20 เข็มที่ 2 · ห่างเข็มแรก ≥ 8 สัปดาห์"+(pre.length?"":" (เฉพาะอายุ 2–5 ปี)"):"ครบหลังเข็มนี้",d,n:[HI24N,HI24N6],give:1};
+}
 let age="2",risk="healthy",hist=0,nD=1,last="",f12=true;const conds=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEYS=AGES.map(a=>a[0]),IX=k=>KEYS.indexOf(k);
-const RANGE={"2":[2,2],"4":[4,4],"6":[6,6],"7-8":[7,8],"9":[9,9],"10-11":[10,11],"12":[12,12],"13-17":[13,17],"18":[18,18],"19-23":[19,23],"24+":[24,59]};
-const CO={"2":B12+"1 + IPV1 + Rota1","4":B12+"2 + IPV2 + Rota2","6":B12+"3 + OPV3 + Rota3*","9":"พร้อม LAJE1","12":"พร้อม MMR1","18":"พร้อม DTP4 + OPV4 + MMR2"};
+const RANGE={"2":[2,2],"3":[3,3],"4":[4,4],"5":[5,5],"6":[6,6],"7-8":[7,8],"9":[9,9],"10-11":[10,11],"12":[12,12],"13-17":[13,17],"18":[18,18],"19-21":[19,21],"22-23":[22,23],"24+":[24,59]};
+const CO={"2":B12+"1 + IPV1 + Rota1","4":B12+"2 + IPV2 + Rota2","6":B12+"3 + OPV3 + Rota3*","9":"พร้อม LAJE1","12":"พร้อม MMR1","18":"พร้อม "+V18};
 const ROUTINE={4:B12+"2",6:B12+"3",9:"LAJE1",12:"MMR1"};
 const co=k=>CO[k]||"ให้ทันที";
 const rg=(a,b)=>a===b?String(a):a+"–"+b;
@@ -228,9 +271,9 @@ function fixState(){
   if(hist&&!validLast(last)){const ok=KEYS.filter(k=>k!=="24+"&&validLast(k));last=ok.length?ok[ok.length-1]:"";if(!last)hist=0;}
 }
 function fromTable(){
-  if(age==="24+")return{...NA,next:NA.next[0],nextW:NA.next[1],give:1};
+  if(age==="24+")return risk==="high"?HI24(2,[]):{...NA,next:NA.next[0],nextW:NA.next[1],give:1};
   const p=(risk==="high"&&S.high[age])||S.healthy[age];
-  return{s:p.s,today:"PCV เข็มที่ 1",todayW:p.d[0][2],next:"อีก "+p.next[0],nextW:p.next[1],d:p.d,n:[...(p.n||[])],give:1,tbl:1};
+  return{s:p.s,today:"PCV เข็มที่ 1",todayW:p.d[0][2],next:p.next[0],nextW:p.next[1],d:p.d,n:[...(p.n||[])],give:1,tbl:1,alt:p.alt};
 }
 function plan(){
   if(!hist)return fromTable();
@@ -240,6 +283,7 @@ function plan(){
   const complete=(s,w)=>({s,today:"ไม่ต้องฉีด PCV",todayW:"ได้ครบชุดแล้ว",next:"ครบแล้ว",nextW:w||"ไม่ต้องนัด PCV เพิ่ม",d:[done],n:[],give:0,ok:1});
   if(age==="24+"){
     const full=first12?(nD>=3&&!(nD===3&&Lr[1]<12)):nD>=2;
+    if(hiRisk)return HI24(full||nD>=3?1:2,[done]);
     if(full)return complete("ครบชุด");
     return{...NA,next:NA.next[0],nextW:NA.next[1],d:[done,...NA.d],n:[...NA.n,"ได้ไม่ครบชุดก่อนอายุ 2 ปี"],give:1};
   }
@@ -250,8 +294,11 @@ function plan(){
     const d=[done,["เข็มที่ "+(nD+1),"วันนี้ · อายุ "+AGE_LABEL[age],co(age)+" · ห่างเข็มล่าสุด ≥ 8 สัปดาห์","now"]];
     const n=[];let next="ไม่ต้องนัด PCV",nextW="ครบชุดหลังเข็มนี้";
     if(rem===2){d.push(["เข็มที่ "+(nD+2)+" (สุดท้าย)","ห่างเข็มวันนี้อย่างน้อย 8 สัปดาห์","ต้องก่อนอายุ 2 ปี","p"]);next="อีก 2 เดือน";nextW="เข็มสุดท้าย · ก่อนอายุ 2 ปี";
-      if(lo>=19)n.push("ถ้าครบนัดเมื่ออายุ ≥ 24 เดือน Pneumosil ไม่ได้รับรอง ใช้ PCV นอกแผนงานฯ ที่รับรองตามอายุ");}
-    return{s,today:"PCV เข็มที่ "+(nD+1),todayW:co(age),next,nextW,d,n,give:1};
+      if(lo===12&&first12){next="อายุ 15–18 เดือน";nextW="เข็มสุดท้าย · ห่างเข็มวันนี้ ≥ 8 สัปดาห์ · นัดพร้อมวัคซีนอายุ 18 เดือนได้";d[d.length-1][1]="อายุ 15–18 เดือน";d[d.length-1][2]="ห่างเข็มวันนี้ ≥ 8 สัปดาห์ · นัดพร้อมวัคซีนอายุ 18 เดือนได้";}
+      if(lo>=22){nextW="เข็มสุดท้าย · ถ้าถึงนัดอายุ ≥ 24 เดือน ใช้ PCV ทางเลือก";d[d.length-1][2]="ถ้าถึงนัดอายุ ≥ 24 เดือน ใช้ PCV ทางเลือก";n.push("ถ้าครบนัดเมื่ออายุ ≥ 24 เดือน Pneumosil ไม่ได้รับรอง ใช้ PCV ทางเลือก");}}
+    const near=lo-Lr[1]<2,tw=near?(CO[age]?CO[age]+" · ":"")+"ฉีดวันนี้ หากห่างเข็มล่าสุด ≥ 8 สัปดาห์ · หากยังไม่ถึง ให้นัดเมื่อครบ 8 สัปดาห์":co(age);
+    if(near)d[1][2]=tw;
+    return{s,today:"PCV เข็มที่ "+(nD+1),todayW:tw,next,nextW,d,n,give:1,alt:lo>=22&&rem===2};
   }
   // age < 12: all previous doses < 12 months
   const started7=Lr[1]<=6,P=hiRisk&&started7?3:2,n=[],s=P===3?"3p+1":"2p+1";
@@ -260,10 +307,21 @@ function plan(){
     const t=bst(()=>Lr[1]+2),m=over(lo,hi,a=>Math.max(12,Lr[1]+2)-a);
     const w=t[0]===12&&t[1]===12?"พร้อม MMR1":"ห่างเข็มล่าสุด ≥ 8 สัปดาห์";
     if(hiRisk&&!started7&&nD===2)n.push("ถ้าเข็มแรกได้ก่อนอายุ 7 เดือน ควรได้ primary 3 เข็มก่อน booster");
-    return{s,today:"ยังไม่ต้องฉีด PCV",todayW:"primary ครบแล้ว รอ booster",next:"อีก "+rg(m[0],m[1])+" เดือน",nextW:"Booster อายุ "+rg(t[0],t[1])+" เดือน · "+w,d:[done,["Booster","อายุ "+rg(t[0],t[1])+" เดือน",w,"b"]],n,give:0};
+    return{s,today:"ยังไม่ต้องฉีด PCV",todayW:"primary ครบแล้ว รอ booster",next:"อายุ "+rg(t[0],t[1])+" เดือน",nextW:"Booster · "+w,d:[done,["Booster","อายุ "+rg(t[0],t[1])+" เดือน",w,"b"]],n,give:0};
+  }
+  const RC={4:B12+"2 + IPV2 + Rota2",6:B12+"3 + OPV3 + Rota3*",9:"LAJE1",12:"MMR1"},RW=[4,6,9,12].find(r=>r>=Lr[1]+2);
+  if(hi-Lr[0]<2){
+    const RC0={4:B12+"2 + IPV2 + Rota2",6:B12+"3 + OPV3 + Rota3*",9:"LAJE1",12:"MMR1"};
+    const R=[4,6,9,12].find(r=>r>=Lr[1]+2),m=[R-hi,R-lo],left=P-nD-1,bA=Math.max(12,R+2);
+    const dd=[done,["เข็มที่ "+(nD+1),"อายุ "+R+" เดือน","พร้อม "+RC[R],"p"]];
+    if(left>0)dd.push(["เข็มที่ "+(nD+2),"ห่างเข็มก่อนหน้า 4–8 สัปดาห์","ก่อนอายุ 12 เดือน","p"]);
+    if(R>=12)dd.push(["เข็มที่ "+(nD+2)+" (สุดท้าย)","ห่างเข็มก่อนหน้า ≥ 8 สัปดาห์","ต้องก่อนอายุ 2 ปี","p"]);
+    else dd.push(left>0?BSTH:["Booster","อายุ "+bA+" เดือน",bA===12?"พร้อม MMR1 · ห่างเข็มก่อนหน้า ≥ 8 สัปดาห์":"ห่างเข็มก่อนหน้า ≥ 8 สัปดาห์","b"]);
+    return{s,today:"ยังไม่ต้องฉีด PCV",todayW:"ห่างเข็มล่าสุดไม่ถึง 8 สัปดาห์ · รอนัดพร้อมวัคซีนตามวัย",next:"อายุ "+R+" เดือน",nextW:"อีก "+rg(Math.min(...m),Math.max(...m))+" เดือน · PCV เข็มที่ "+(nD+1)+" พร้อม "+RC[R],d:dd,n,give:0};
   }
   const d=[done,["เข็มที่ "+(nD+1),"วันนี้ · อายุ "+AGE_LABEL[age],co(age),"now"]];
-  const left=P-nD-1;let next,nextW;
+  let left=P-nD-1,next,nextW;
+  if(left>0&&lo>=10){left=0;n.push("อายุ 10–11 เดือน ให้ primary เข็มที่ 3 ก่อนอายุ 12 เดือนไม่ทัน จึงนับเข็มวันนี้เป็น primary เข็มสุดท้าย แล้วให้ booster เมื่ออายุ ≥ 12 เดือน")}
   const R=[4,6,9,12].find(r=>r>=hi+1);
   if(left>0){
     const alt=R&&R<=hi+3?" หรือนัดพร้อม "+ROUTINE[R]+" ที่อายุ "+R+" เดือน":"";
@@ -274,10 +332,14 @@ function plan(){
   }else{
     const t=bst(a=>a+2),m=over(lo,hi,a=>Math.max(12,a+2)-a);
     const w=t[0]===12&&t[1]===12?"พร้อม MMR1":"ห่างเข็มวันนี้ ≥ 8 สัปดาห์";
-    next="อีก "+rg(m[0],m[1])+" เดือน";nextW="Booster อายุ "+rg(t[0],t[1])+" เดือน · "+w;
+    next="อายุ "+rg(t[0],t[1])+" เดือน";nextW="Booster · "+w;
     d.push(["Booster","อายุ "+rg(t[0],t[1])+" เดือน",w,"b"]);
   }
   if(hiRisk&&!started7&&nD>=2)n.push("ถ้าเข็มแรกได้ก่อนอายุ 7 เดือน ควรได้ primary 3 เข็มก่อน booster");
+  if(lo-Lr[1]<2){
+    d[1][2]="ฉีดวันนี้ หากได้รับเข็มล่าสุดเกิน 8 สัปดาห์ · หากยังไม่ถึง 8 สัปดาห์ ให้นัดมารับที่อายุ "+RW+" เดือน (พร้อม "+RC[RW]+")";
+    return{s,today:"PCV เข็มที่ "+(nD+1),todayW:"ฉีดวันนี้ หากได้รับเข็มล่าสุดเกิน 8 สัปดาห์ · หากยังไม่ถึง 8 สัปดาห์ ให้นัดมารับที่อายุ "+RW+" เดือน",next,nextW,d,n,give:1};
+  }
   return{s,today:"PCV เข็มที่ "+(nD+1),todayW:co(age),next,nextW,d,n,give:1};
 }
 function pick(){return plan()}
@@ -295,19 +357,30 @@ function render(){
   $("conds").classList.toggle("on",risk==="high");
   $("otherWrap").hidden=!(risk==="high"&&conds.has("other"));
   const p=plan(),hi=risk==="high";
+  let bi=-1;if(hi&&!p.na){bi=p.d.findIndex(x=>x[3]==="b");if(bi<0&&RANGE[age][0]>=12)for(let i=p.d.length-1;i>=0;i--)if(p.d[i][3]==="now"||p.d[i][3]==="p"){bi=i;break}}
+  const BL=" · แนะนำ PCV20 หากจ่ายได้ หรือ PCV10 ตามแผนงานฯ";
   $("res").className="card res"+(p.na?" na":hi?" high":"");
   $("rTag").textContent=(hi?"กลุ่มเสี่ยง":"แข็งแรงดี")+" · อายุ "+AGE_LABEL[age]+(hist?" · เคยได้ "+nD+" เข็ม":" · เข็มแรก");
   $("rTitle").textContent=(p.ok?"":"สูตร ")+p.s;
-  $("rToday").textContent=p.today;$("rTodayW").textContent=p.todayW;
-  $("rNext").textContent=p.next;$("rNextW").textContent=p.nextW;
-  $("rTl").innerHTML=p.d.map(x=>`<li class="${x[3]==="now"?"now":x[3]==="b"?"bst":x[3]==="done"?"done":""}"><span class="dot"></span><div><div class="t">${x[0]} — ${x[1]}</div><div class="w">${x[2]}</div></div></li>`).join("");
+  $("rToday").textContent=p.today;$("rTodayW").textContent=p.todayW+(bi>=0&&p.d[bi][3]==="now"?BL:"");
+  let nx=p.next,nw=p.nextW;const mm=/^อีก (\d+)(?:–(\d+))? เดือน$/.exec(nx||"");
+  if(mm&&age!=="24+"){const [lo,hi]=RANGE[age],m1=+mm[1],m2=+(mm[2]||mm[1]),A=lo+m1,B=hi+m2;nx="อายุ "+rg(A,B)+" เดือน";nw=(nw||"").replace(/^Booster อายุ [\d–]+ เดือน/,"Booster");}
+  nw=(nw||"").replace(/^อีก [\d–]+ เดือน( · )?/,"");
+  $("rNext").textContent=nx;$("rNextW").textContent=nw;
+  $("rTlH").hidden=!p.d.length;
+  $("rAlt").hidden=!p.alt;
+  $("rAltB").innerHTML=ALT.map(a=>`<li><b>${a[0]}</b>: ${a[1]}</li>`).join("");
+  $("rTl").innerHTML=p.d.map((x,i)=>`<li class="${x[3]==="now"?"now":x[3]==="b"?"bst":x[3]==="done"?"done":""}"><span class="dot"></span><div><div class="t">${x[0]} — ${x[1]}</div><div class="w">${x[2]}${i===bi?BL:""}</div></div></li>`).join("");
   const notes=[...(p.n||[])];
   if(hist&&!p.ok&&!p.na)notes.push(INT);
   if(hi&&!p.na&&!p.ok){if(!hist&&!S.high[age])notes.push("เริ่มเข็มแรกเมื่ออายุ ≥ 7 เดือน ใช้ตาราง catch-up เดียวกับเด็กแข็งแรง");notes.push(HIGH_NOTE);}
+  if(bi>=0)notes.push(HIBST);
   if(!p.na&&p.d.some(x=>/Rota3\*/.test(x[2])))notes.push("* การให้ Rota เป็นไปตามชนิดวัคซีน จำนวนโดส และเกณฑ์อายุที่กำหนด");
   $("rNotes").innerHTML=notes.map(n=>`<li>${n}</li>`).join("");
+  $("save").disabled=!p.give;
+  $("save").textContent=!p.give?"วันนี้ไม่ได้ฉีด PCV":p.na?"บันทึกเคส (ใช้ PCV ทางเลือก)":"บันทึกเคสที่ฉีดวันนี้";
 }
-const clr=()=>{};
+const clr=()=>{$("saveMsg").textContent=""};
 $("ages").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;age=b.dataset.a;clr();render()});
 $("risk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;risk=b.dataset.r;clr();render()});
 $("histSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;hist=+b.dataset.h;clr();render()});
@@ -316,7 +389,62 @@ $("lastAge").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!
 $("f12Seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;f12=b.dataset.f==="1";clr();render()});
 $("conds").addEventListener("change",e=>{const v=e.target.value;e.target.checked?conds.add(v):conds.delete(v);render()});
 
-render();
+/* views */
+function route(){const st=location.hash==="#stats";$("vCalc").hidden=st;$("vStats").hidden=!st;
+  $("navCalc").setAttribute("aria-current",st?"false":"page");$("navStats").setAttribute("aria-current",st?"page":"false");}
+addEventListener("hashchange",route);route();render();
+
+/* database */
+let db=null,cases=[],lastId=null,readOnly=false;
+$("save").addEventListener("click",async()=>{
+  const m=$("saveMsg");
+  if(!db){m.textContent="ยังเชื่อมต่อฐานข้อมูลไม่ได้ — ต้องเข้าสู่ระบบ claude.ai";return}
+  if(readOnly){m.textContent="บัญชีนี้มีสิทธิ์ดูอย่างเดียว บันทึกไม่ได้";return}
+  if(risk==="high"&&conds.size===0){m.textContent="กรุณาเลือกโรค/ภาวะเสี่ยงอย่างน้อย 1 ข้อ";return}
+  const btn=$("save");btn.disabled=true;m.textContent="กำลังบันทึก…";
+  const rec={at:new Date().toISOString(),age,risk,hist:hist?{n:nD,last,f12:nD===2&&RANGE[last][0]>=12?f12:null}:null,conds:risk==="high"?[...conds]:[],other:risk==="high"&&conds.has("other")?$("other").value.trim().slice(0,80):"",scheme:pick().s};
+  try{const ref=await db.collection("cases").add(rec);lastId=ref.id;
+    m.innerHTML='บันทึกแล้ว ✓ <button type="button" class="del" id="undo">ยกเลิก</button>';
+    $("undo").onclick=async()=>{try{await db.doc("cases/"+lastId).delete();m.textContent="ยกเลิกการบันทึกแล้ว"}catch(e){m.textContent="ยกเลิกไม่สำเร็จ"}};
+  }catch(e){
+    if(e&&e.code==="invalid_argument"){readOnly=true;m.textContent="บัญชีนี้มีสิทธิ์ดูอย่างเดียว บันทึกไม่ได้"}
+    else if(e&&e.code==="quota_exceeded")m.textContent="ฐานข้อมูลเต็ม กรุณาแจ้งผู้ดูแล";
+    else m.textContent="บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
+  }finally{btn.disabled=false}
+});
+
+function bars(el,rows,max){
+  el.innerHTML=rows.map(r=>{const t=r.h+r.r;return `<div class="bar"><span>${esc(r.l)}</span><div class="track" role="img" aria-label="${esc(r.l)} ${t} เคส"><i class="h" style="width:${max?r.h/max*100:0}%"></i><i class="r" style="width:${max?r.r/max*100:0}%"></i></div><span class="n">${t}</span></div>`}).join("");
+}
+function stats(){
+  const h=cases.filter(c=>c.risk!=="high").length,r=cases.length-h;
+  $("kTot").textContent=cases.length;$("kH").textContent=h;$("kR").textContent=r;
+  $("stMsg").textContent=cases.length?"":"ยังไม่มีเคสที่บันทึก — กด “บันทึกเคสที่ฉีดวันนี้” ในหน้าคำนวณ";
+  const ag=AGES.map(([k])=>({l:AGE_LABEL[k],h:cases.filter(c=>c.age===k&&c.risk!=="high").length,r:cases.filter(c=>c.age===k&&c.risk==="high").length}));
+  const KS=new Set(AGES.map(x=>x[0])),old=cases.filter(c=>!KS.has(c.age));
+  if(old.length)ag.push({l:"ช่วงอายุเดิม",h:old.filter(c=>c.risk!=="high").length,r:old.filter(c=>c.risk==="high").length});
+  bars($("byAge"),ag,Math.max(1,...ag.map(a=>a.h+a.r)));
+  const cc=CONDS.map(([k,l])=>({l,h:0,r:cases.filter(c=>Array.isArray(c.conds)&&c.conds.includes(k)).length})).filter(x=>x.r);
+  if(cc.length)bars($("byCond"),cc,Math.max(1,...cc.map(a=>a.r)));else $("byCond").innerHTML='<p class="hint">ยังไม่มีเคสกลุ่มเสี่ยง</p>';
+  $("byCond").querySelectorAll(".bar").forEach(b=>b.style.gridTemplateColumns="150px minmax(0,1fr) 40px");
+  $("recent").innerHTML=cases.slice(0,30).map(c=>{
+    const d=new Date(c.at);const ds=isNaN(d)?"":d.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"})+" "+d.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
+    const cs=(Array.isArray(c.conds)?c.conds:[]).map(k=>k==="other"&&c.other?String(c.other):(COND_LABEL[k]||k)).join(", ");
+    return `<tr><td>${esc(ds)}</td><td>${esc(AGE_LABEL[c.age]||c.age)}</td><td>${esc(c.hist&&c.hist.n?"เคยได้ "+c.hist.n+" เข็ม (ล่าสุด "+(AGE_LABEL[c.hist.last]||"")+")":"เข็มแรก")}</td><td>${c.risk==="high"?"กลุ่มเสี่ยง":"แข็งแรงดี"}</td><td>${esc(cs)}</td><td class="x"><button type="button" class="del" data-id="${esc(c.id)}">ลบ</button></td></tr>`}).join("");
+}
+$("recent").addEventListener("click",async e=>{const b=e.target.closest(".del");if(!b||!db)return;
+  if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="ยืนยันลบ";return}
+  b.disabled=true;try{await db.doc("cases/"+b.dataset.id).delete()}catch(err){b.textContent="ลบไม่ได้";b.disabled=false}});
+
+(async()=>{
+  try{db=window.claude&&await window.claude.use("db")}catch(e){db=null}
+  if(!db){$("stMsg").textContent="ไม่สามารถเชื่อมต่อฐานข้อมูล (ต้องเข้าสู่ระบบ) — ยังใช้เครื่องคำนวณได้ตามปกติ";return}
+  const timer=setTimeout(()=>{$("stMsg").textContent="ยังโหลดข้อมูลไม่ได้ อาจเป็นข้อมูลไม่ล่าสุด"},10000);
+  db.collection("cases").orderBy("at","desc").limit(1000).onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    cases=snap.docs.map(d=>({id:d.id,...d.data()}));stats();
+  },err=>{clearTimeout(timer);$("stMsg").textContent="โหลดข้อมูลไม่สำเร็จ"});
+})();
 }
 </script>
 </body>
