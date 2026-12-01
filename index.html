@@ -46,6 +46,12 @@ h2{margin:0 0 4px;font-size:20px;line-height:1.2}
 .seg button{font:inherit;font-weight:600;min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true][data-r=healthy]{background:var(--gr);border-color:var(--gr);color:light-dark(#fff,#0E2219)}
 .seg button[aria-pressed=true][data-r=high]{background:var(--pk);border-color:var(--pk);color:light-dark(#fff,#2A0B16)}
+.sublbl{margin:16px 0 8px;font-size:15px;font-weight:600}
+.chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chip[disabled]{opacity:.35;cursor:default}
+.seg button[aria-pressed=true]:not([data-r]){background:var(--or);border-color:var(--or);color:#fff}
+.box.warn{background:var(--pk2)}.box.warn .v{color:var(--pk)}
+ol.tl li.done .dot{background:var(--line);border-color:var(--mute)}ol.tl li.done .t{color:var(--mute)}
 .conds{display:none;margin-top:12px;gap:8px;flex-wrap:wrap}.conds.on{display:flex}
 .cond{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px;background:var(--card)}
 .cond:has(input:checked){background:var(--pk2);border-color:var(--pk)}
@@ -120,19 +126,36 @@ footer b{color:var(--orInk)}
 <div class="grid">
 <div class="stack">
 <div class="card">
-<div class="step"><span class="num">1</span><div><h2>อายุเด็กวันนี้</h2><p class="hint">อายุที่จะเริ่มรับ PCV เข็มแรก (เดือน)</p></div></div>
+<div class="step"><span class="num">1</span><div><h2>อายุเด็กวันนี้</h2><p class="hint">อายุปัจจุบัน (เดือน)</p></div></div>
 <div class="chips" id="ages"></div>
 </div>
 <div class="card">
-<div class="step"><span class="num">2</span><div><h2>ภาวะเสี่ยง</h2><p class="hint">กลุ่มเสี่ยงสูงใช้สูตร 3p+1</p></div></div>
-<div class="seg">
+<div class="step"><span class="num">2</span><div><h2>ประวัติ PCV</h2><p class="hint" id="histHint">เคยได้รับ PCV มาก่อนหรือไม่</p></div></div>
+<div class="seg" id="histSeg">
+<button type="button" data-h="0" aria-pressed="true">เข็มแรก (ไม่เคยได้)</button>
+<button type="button" data-h="1" aria-pressed="false">เคยได้รับแล้ว</button>
+</div>
+<div id="histMore" hidden>
+<p class="sublbl">ได้มาแล้วกี่เข็ม</p>
+<div class="chips c3" id="nDoses"></div>
+<p class="sublbl">เข็มล่าสุดได้ตอนอายุ (เดือน)</p>
+<div class="chips" id="lastAge"></div>
+<div id="f12Wrap" hidden>
+<p class="sublbl">เข็มแรกได้ก่อนอายุ 12 เดือนหรือไม่</p>
+<div class="seg" id="f12Seg"><button type="button" data-f="1" aria-pressed="true">ใช่ ก่อน 12 เดือน</button><button type="button" data-f="0" aria-pressed="false">ไม่ใช่ ได้หลัง 12 เดือนทั้งคู่</button></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="step"><span class="num">3</span><div><h2>ภาวะเสี่ยง</h2><p class="hint">กลุ่มเสี่ยงสูงใช้สูตร 3p+1</p></div></div>
+<div class="seg" id="risk">
 <button type="button" data-r="healthy" aria-pressed="true">แข็งแรงดี</button>
-<button type="button" data-r="high" aria-pressed="false">กลุ่มเสี่ยง + โรค</button>
+<button type="button" data-r="high" aria-pressed="false">กลุ่มเสี่ยง และมีโรคประจำตัว</button>
 </div>
 <div class="conds" id="conds"></div>
 <div id="otherWrap" hidden style="margin-top:10px"><label for="other" class="hint">ระบุโรคอื่น</label><input id="other" class="other" maxlength="80" placeholder="เช่น Down syndrome"></div>
 </div>
-<p class="hint">คำนวณกรณีเด็ก <b>ยังไม่เคยได้รับ PCV</b> และเริ่มเข็มแรกวันนี้ ถ้าเคยได้รับมาแล้ว ให้นับเข็มต่อ ไม่ต้องเริ่มใหม่</p>
+<p class="hint">เด็กที่เคยได้รับมาแล้ว ให้นับเข็มต่อ ไม่ต้องเริ่มใหม่ · ใช้ช่วงอายุในการคำนวณ ต้องตรวจระยะห่างจากเข็มล่าสุดทุกครั้ง</p>
 </div>
 
 <div class="card res" id="res" aria-live="polite">
@@ -182,38 +205,115 @@ S.high={
 };
 const NA={s:"ไม่ใช้ Pneumosil",na:1,today:"ไม่ใช้ PCV10 (NIP)",todayW:"Pneumosil รับรองถึงก่อนอายุครบ 2 ปี",next:["ตามชนิดวัคซีน","ใช้ PCV นอกแผนงานฯ"],d:[["PCV13 / PCV15 / PCV20","1 โดส ถือว่าครบชุด","วัคซีนนอกแผนงานฯ","now"],["PCV10 (Synflorix)","2 โดส ห่างกันอย่างน้อย 8 สัปดาห์","รับรองถึงก่อนอายุครบ 5 ปี","p"]],n:["เลือกวัคซีนที่ได้รับการรับรองตามอายุของเด็ก (อายุ 24 เดือน–5 ปี)"]};
 
-let age="2",risk="healthy";const conds=new Set();
+let age="2",risk="healthy",hist=0,nD=1,last="",f12=true;const conds=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEYS=AGES.map(a=>a[0]),IX=k=>KEYS.indexOf(k);
+const RANGE={"2":[2,2],"4":[4,4],"6":[6,6],"7-8":[7,8],"9":[9,9],"10-11":[10,11],"12":[12,12],"13-17":[13,17],"18":[18,18],"19-23":[19,23],"24+":[24,59]};
+const CO={"2":B12+"1 + IPV1 + Rota1","4":B12+"2 + IPV2 + Rota2","6":B12+"3 + OPV3 + Rota3*","9":"พร้อม LAJE1","12":"พร้อม MMR1","18":"พร้อม DTP4 + OPV4 + MMR2"};
+const ROUTINE={4:B12+"2",6:B12+"3",9:"LAJE1",12:"MMR1"};
+const co=k=>CO[k]||"ให้ทันที";
+const rg=(a,b)=>a===b?String(a):a+"–"+b;
+const over=(lo,hi,f)=>{const v=[];for(let a=lo;a<=hi;a++)v.push(f(a));return[Math.min(...v),Math.max(...v)]};
+const INT="ตรวจระยะห่างจากเข็มล่าสุด: เข็มก่อนอายุ 12 เดือนห่างอย่างน้อย 4 สัปดาห์ (แนะนำ 8 สัปดาห์) · booster และเข็มหลังอายุ 12 เดือนห่างอย่างน้อย 8 สัปดาห์ ถ้ายังไม่ครบให้นัดเมื่อครบ";
 
 $("ages").innerHTML=AGES.map(([k,l])=>`<button type="button" class="chip" data-a="${k}" aria-pressed="${k===age}"><b>${l}</b><small>เดือน</small></button>`).join("");
 $("conds").innerHTML=CONDS.map(([k,l])=>`<label class="cond"><input type="checkbox" value="${k}">${l}</label>`).join("");
+$("nDoses").innerHTML=[1,2,3].map(n=>`<button type="button" class="chip" data-n="${n}"><b>${n}</b><small>เข็ม</small></button>`).join("");
+$("lastAge").innerHTML=AGES.filter(a=>a[0]!=="24+").map(([k,l])=>`<button type="button" class="chip" data-l="${k}"><b>${l}</b><small>เดือน</small></button>`).join("");
 
-function pick(){
-  if(age==="24+")return NA;
-  return (risk==="high"&&S.high[age])||S.healthy[age];
+const validLast=k=>IX(k)>=0&&IX(k)<IX(age)&&!(nD>=2&&k==="2");
+function fixState(){
+  if(age==="2")hist=0;
+  if(hist&&!validLast(last)){const ok=KEYS.filter(k=>k!=="24+"&&validLast(k));last=ok.length?ok[ok.length-1]:"";if(!last)hist=0;}
 }
+function fromTable(){
+  if(age==="24+")return{...NA,next:NA.next[0],nextW:NA.next[1],give:1};
+  const p=(risk==="high"&&S.high[age])||S.healthy[age];
+  return{s:p.s,today:"PCV เข็มที่ 1",todayW:p.d[0][2],next:"อีก "+p.next[0],nextW:p.next[1],d:p.d,n:[...(p.n||[])],give:1,tbl:1};
+}
+function plan(){
+  if(!hist)return fromTable();
+  const [lo,hi]=RANGE[age],Lr=RANGE[last],hiRisk=risk==="high";
+  const done=["ได้แล้ว "+nD+" เข็ม","เข็มล่าสุดอายุ "+AGE_LABEL[last],"นับต่อ ไม่ต้องเริ่มใหม่","done"];
+  const first12=nD===1?Lr[1]<12:(Lr[1]<12?true:(nD===2?f12:true));
+  const complete=(s,w)=>({s,today:"ไม่ต้องฉีด PCV",todayW:"ได้ครบชุดแล้ว",next:"ครบแล้ว",nextW:w||"ไม่ต้องนัด PCV เพิ่ม",d:[done],n:[],give:0,ok:1});
+  if(age==="24+"){
+    const full=first12?(nD>=3&&!(nD===3&&Lr[1]<12)):nD>=2;
+    if(full)return complete("ครบชุด");
+    return{...NA,next:NA.next[0],nextW:NA.next[1],d:[done,...NA.d],n:[...NA.n,"ได้ไม่ครบชุดก่อนอายุ 2 ปี"],give:1};
+  }
+  if(lo>=12){
+    const rem=!first12?Math.max(0,2-nD):(nD>=3?(Lr[1]<12?1:0):3-nD);
+    const s=first12?"รวม 3 เข็ม (เข็มแรกก่อน 12 เดือน)":"รวม 2 เข็ม (เริ่มหลัง 12 เดือน)";
+    if(!rem)return complete(s);
+    const d=[done,["เข็มที่ "+(nD+1),"วันนี้ · อายุ "+AGE_LABEL[age],co(age)+" · ห่างเข็มล่าสุด ≥ 8 สัปดาห์","now"]];
+    const n=[];let next="ไม่ต้องนัด PCV",nextW="ครบชุดหลังเข็มนี้";
+    if(rem===2){d.push(["เข็มที่ "+(nD+2)+" (สุดท้าย)","ห่างเข็มวันนี้อย่างน้อย 8 สัปดาห์","ต้องก่อนอายุ 2 ปี","p"]);next="อีก 2 เดือน";nextW="เข็มสุดท้าย · ก่อนอายุ 2 ปี";
+      if(lo>=19)n.push("ถ้าครบนัดเมื่ออายุ ≥ 24 เดือน Pneumosil ไม่ได้รับรอง ใช้ PCV นอกแผนงานฯ ที่รับรองตามอายุ");}
+    return{s,today:"PCV เข็มที่ "+(nD+1),todayW:co(age),next,nextW,d,n,give:1};
+  }
+  // age < 12: all previous doses < 12 months
+  const started7=Lr[1]<=6,P=hiRisk&&started7?3:2,n=[],s=P===3?"3p+1":"2p+1";
+  const bst=(from)=>{const t=over(lo,hi,a=>Math.max(12,from(a)));return t};
+  if(nD>=P){
+    const t=bst(()=>Lr[1]+2),m=over(lo,hi,a=>Math.max(12,Lr[1]+2)-a);
+    const w=t[0]===12&&t[1]===12?"พร้อม MMR1":"ห่างเข็มล่าสุด ≥ 8 สัปดาห์";
+    if(hiRisk&&!started7&&nD===2)n.push("ถ้าเข็มแรกได้ก่อนอายุ 7 เดือน ควรได้ primary 3 เข็มก่อน booster");
+    return{s,today:"ยังไม่ต้องฉีด PCV",todayW:"primary ครบแล้ว รอ booster",next:"อีก "+rg(m[0],m[1])+" เดือน",nextW:"Booster อายุ "+rg(t[0],t[1])+" เดือน · "+w,d:[done,["Booster","อายุ "+rg(t[0],t[1])+" เดือน",w,"b"]],n,give:0};
+  }
+  const d=[done,["เข็มที่ "+(nD+1),"วันนี้ · อายุ "+AGE_LABEL[age],co(age),"now"]];
+  const left=P-nD-1;let next,nextW;
+  const R=[4,6,9,12].find(r=>r>=hi+1);
+  if(left>0){
+    const alt=R&&R<=hi+3?" หรือนัดพร้อม "+ROUTINE[R]+" ที่อายุ "+R+" เดือน":"";
+    next="อีก 1–2 เดือน";nextW="เข็มที่ "+(nD+2)+" · ห่าง ≥ 4 สัปดาห์ (แนะนำ 8)"+alt;
+    d.push(["เข็มที่ "+(nD+2),"อายุ "+rg(lo+1,hi+2)+" เดือน",alt?alt.replace(" หรือ",""):"ห่างเข็มก่อนหน้า ≥ 4 สัปดาห์","p"]);
+    if(left>1)d.push(["เข็มที่ "+(nD+3),"ห่างเข็มก่อนหน้า 4–8 สัปดาห์","ก่อนอายุ 12 เดือน","p"]);
+    d.push(["Booster","อายุ 12–15 เดือน","ห่าง primary เข็มสุดท้าย ≥ 8 สัปดาห์ · พร้อม MMR1 ที่ 12 เดือนได้","b"]);
+  }else{
+    const t=bst(a=>a+2),m=over(lo,hi,a=>Math.max(12,a+2)-a);
+    const w=t[0]===12&&t[1]===12?"พร้อม MMR1":"ห่างเข็มวันนี้ ≥ 8 สัปดาห์";
+    next="อีก "+rg(m[0],m[1])+" เดือน";nextW="Booster อายุ "+rg(t[0],t[1])+" เดือน · "+w;
+    d.push(["Booster","อายุ "+rg(t[0],t[1])+" เดือน",w,"b"]);
+  }
+  if(hiRisk&&!started7&&nD>=2)n.push("ถ้าเข็มแรกได้ก่อนอายุ 7 เดือน ควรได้ primary 3 เข็มก่อน booster");
+  return{s,today:"PCV เข็มที่ "+(nD+1),todayW:co(age),next,nextW,d,n,give:1};
+}
+function pick(){return plan()}
 function render(){
+  fixState();
   document.querySelectorAll("#ages .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===age));
-  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===risk));
+  document.querySelectorAll(".seg button[data-r]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===risk));
+  document.querySelectorAll("#histSeg button").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.h===hist);if(b.dataset.h==="1")b.disabled=age==="2"});
+  $("histHint").textContent=age==="2"?"อายุ 2 เดือน: นับเป็นเข็มแรก":"เคยได้รับ PCV มาก่อนหรือไม่";
+  $("histMore").hidden=!hist;
+  document.querySelectorAll("#nDoses .chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===nD));
+  document.querySelectorAll("#lastAge .chip").forEach(b=>{b.disabled=!validLast(b.dataset.l);b.setAttribute("aria-pressed",b.dataset.l===last)});
+  $("f12Wrap").hidden=!(hist&&nD===2&&last&&RANGE[last][0]>=12);
+  document.querySelectorAll("#f12Seg button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.f==="1")===f12));
   $("conds").classList.toggle("on",risk==="high");
   $("otherWrap").hidden=!(risk==="high"&&conds.has("other"));
-  const p=pick(),hi=risk==="high";
+  const p=plan(),hi=risk==="high";
   $("res").className="card res"+(p.na?" na":hi?" high":"");
-  $("rTag").textContent=(hi?"กลุ่มเสี่ยง":"แข็งแรงดี")+" · อายุ "+AGE_LABEL[age];
-  $("rTitle").textContent="สูตร "+p.s;
-  $("rToday").textContent=p.na?p.today:"PCV เข็มที่ 1";
-  $("rTodayW").textContent=p.na?p.todayW:p.d[0][2];
-  $("rNext").textContent=p.na?p.next[0]:"อีก "+p.next[0];
-  $("rNextW").textContent=p.next[1];
-  $("rTl").innerHTML=p.d.map(x=>`<li class="${x[3]==="now"?"now":x[3]==="b"?"bst":""}"><span class="dot"></span><div><div class="t">${x[0]} — ${x[1]}</div><div class="w">${x[2]}</div></div></li>`).join("");
+  $("rTag").textContent=(hi?"กลุ่มเสี่ยง":"แข็งแรงดี")+" · อายุ "+AGE_LABEL[age]+(hist?" · เคยได้ "+nD+" เข็ม":" · เข็มแรก");
+  $("rTitle").textContent=(p.ok?"":"สูตร ")+p.s;
+  $("rToday").textContent=p.today;$("rTodayW").textContent=p.todayW;
+  $("rNext").textContent=p.next;$("rNextW").textContent=p.nextW;
+  $("rTl").innerHTML=p.d.map(x=>`<li class="${x[3]==="now"?"now":x[3]==="b"?"bst":x[3]==="done"?"done":""}"><span class="dot"></span><div><div class="t">${x[0]} — ${x[1]}</div><div class="w">${x[2]}</div></div></li>`).join("");
   const notes=[...(p.n||[])];
-  if(hi&&!p.na){if(!S.high[age])notes.push("เริ่มเข็มแรกเมื่ออายุ ≥ 7 เดือน ใช้ตาราง catch-up เดียวกับเด็กแข็งแรง");notes.push(HIGH_NOTE);}
+  if(hist&&!p.ok&&!p.na)notes.push(INT);
+  if(hi&&!p.na&&!p.ok){if(!hist&&!S.high[age])notes.push("เริ่มเข็มแรกเมื่ออายุ ≥ 7 เดือน ใช้ตาราง catch-up เดียวกับเด็กแข็งแรง");notes.push(HIGH_NOTE);}
   if(!p.na&&p.d.some(x=>/Rota3\*/.test(x[2])))notes.push("* การให้ Rota เป็นไปตามชนิดวัคซีน จำนวนโดส และเกณฑ์อายุที่กำหนด");
   $("rNotes").innerHTML=notes.map(n=>`<li>${n}</li>`).join("");
 }
-$("ages").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;age=b.dataset.a;render()});
-document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;risk=b.dataset.r;render()});
+const clr=()=>{};
+$("ages").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;age=b.dataset.a;clr();render()});
+$("risk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;risk=b.dataset.r;clr();render()});
+$("histSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;hist=+b.dataset.h;clr();render()});
+$("nDoses").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;nD=+b.dataset.n;clr();render()});
+$("lastAge").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled)return;last=b.dataset.l;clr();render()});
+$("f12Seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;f12=b.dataset.f==="1";clr();render()});
 $("conds").addEventListener("change",e=>{const v=e.target.value;e.target.checked?conds.add(v):conds.delete(v);render()});
 
 render();
